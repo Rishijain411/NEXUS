@@ -67,5 +67,49 @@
   </table>
 </section>
 
+<h2>2026-08-31 — Phase 2 Cascading Resilience OS (M9–M15 Complete)</h2>
+<section>
+  <p><strong>Author</strong>: Antigravity AI Engineering Team</p>
+  <p><strong>Status</strong>: Phase 2 Fully Implemented and Verified. Exit Code 0 across all gates.</p>
+  <p><strong>Summary of Work Accomplished</strong>:</p>
+  <ul>
+    <li><strong>M9 (Graph Schema & Infrastructure Layer)</strong>: Implemented Pydantic v2 graph schema and NetworkX baseline topology connecting 32 infrastructure nodes across Indian energy supply chains.</li>
+    <li><strong>M10 (Neo4j Fallback Projection)</strong>: Implemented idempotent Neo4j projection pipeline with automatic NetworkX-only fallback per ADR-005.</li>
+    <li><strong>M11 (Deterministic Cascade Engine)</strong>: Physics-grounded propagation engine tracking supply reduction, inventory depletion, and generation backdown with explicit step-level assumptions.</li>
+    <li><strong>M12 (Scenario Engine & API)</strong>: Simulated multi-day disruption trajectories with economic loss estimation and added 7 REST endpoints.</li>
+    <li><strong>M13 (PyPSA Power Simulation)</strong>: Simplified 3-region merit-order power dispatch simulation with mandatory disclaimers per ADR-006.</li>
+    <li><strong>M14 (Graph Features & ML v2)</strong>: Built 7 graph-derived features and retrained ML v2 model, logging comparison against baseline.</li>
+    <li><strong>M15 (Next.js Visualization)</strong>: Built interactive Force-Directed Graph (<code>/infrastructure</code>) and Scenario Builder (<code>/scenarios</code>).</li>
+  </ul>
+</section>
+
+<h2>2026-08-31 — Phase 3 Evidence-Grounded AI Investigation Layer (M16–M20 Complete)</h2>
+<section>
+  <p><strong>Author</strong>: Antigravity AI Engineering Team</p>
+  <p><strong>Status</strong>: Phase 3 Fully Implemented and Verified. Exit Code 0 across all gates.</p>
+  <p><strong>Summary of Work Accomplished</strong>:</p>
+  <ul>
+    <li><strong>M16 (Deterministic Tool Layer)</strong>: Implemented 12 typed system tools returning uniform <code>ToolResult</code> envelopes with system-generated IDs and UTC timestamps.</li>
+    <li><strong>M17 (RAG Document Ingestion & Retrieval)</strong>: CPU-first sparse TF-IDF vector retrieval with <code>EmbeddingProvider</code> abstraction per ADR-009, ingesting public CEA, NDMA, Ministry of Coal regulations alongside 5 synthetic demo SOPs.</li>
+    <li><strong>M18 (Multi-Agent Orchestration)</strong>: Built specialized logical agents coordinated by <code>AgentOrchestrator</code> generating structured, cited decision-support dossiers.</li>
+    <li><strong>M19 (Mechanical Hallucination Safeguards & Eval)</strong>: Implemented <code>ClaimExtractor</code>, <code>CitationVerifier</code>, and <code>UnsupportedClaimFilter</code> enforcing INV-002 mechanically. Benchmark achieved <strong>0.0% unsupported claim rate</strong> across 23 verified statements.</li>
+    <li><strong>M20 (Investigation UI & Extended API)</strong>: Built Next.js investigative console (<code>/investigate</code>) with atomic claim badges, evidence drawers, tool traces, and 6 new REST API endpoints.</li>
+  </ul>
+  <p><strong>Verification Results</strong>:</p>
+  <table>
+    <thead>
+      <tr><th>Milestone / Gate</th><th>Status</th><th>Exit Code</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Deterministic Tool Suite (M16 Gate)</td><td>PASS (12/12 tools)</td><td>0</td></tr>
+      <tr><td>RAG Ingestion & Evidence Search (M17 Gate)</td><td>PASS (Cited chunks returned)</td><td>0</td></tr>
+      <tr><td>Agent Orchestration Flow (M18 Gate)</td><td>PASS</td><td>0</td></tr>
+      <tr><td>Hallucination Safeguards Benchmark (M19 Gate)</td><td>PASS (Unsupported: 0.0% &lt; 5.0%)</td><td>0</td></tr>
+      <tr><td>Next.js Full Build (M20 Gate)</td><td>PASS (11/11 routes compiled)</td><td>0</td></tr>
+      <tr><td>Full Test Regression Suite</td><td>PASS (191/191 passed in 8.98s)</td><td>0</td></tr>
+    </tbody>
+  </table>
+</section>
+
 </body>
 </html>

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "q01_vindhyachal_risk",
+    "plant_id": "plant-0000",
+    "question": "Why did outage risk probability change for NTPC Vindhyachal STPS?",
+    "expected_risk_class": "LOW",
+    "expected_tools": ["get_asset", "get_asset_risk", "get_inventory", "get_weather", "get_transport_status"],
+    "must_not_invent": true
+  },
+  {
+    "id": "q02_korba_stock_depletion",
+    "plant_id": "plant-0003",
+    "question": "Explain the primary driver of generation risk at NTPC Korba STPS.",
+    "expected_risk_class": "MEDIUM",
+    "expected_tools": ["get_asset", "get_asset_risk", "get_inventory"],
+    "must_not_invent": true
+  },
+  {
+    "id": "q03_talcher_weather_impact",
+    "plant_id": "plant-0004",
+    "question": "What is the impact of heavy monsoon precipitation on NTPC Talcher Kaniha STPS?",
+    "expected_risk_class": "MEDIUM",
+    "expected_tools": ["get_weather", "get_transport_status", "get_asset_risk"],
+    "must_not_invent": true
+  },
+  {
+    "id": "q04_ramagundam_transport_delays",
+    "plant_id": "plant-0006",
+    "question": "Assess rail freight bottlenecks impacting NTPC Ramagundam STPS.",
+    "expected_risk_class": "MEDIUM",
+    "expected_tools": ["get_transport_status", "get_inventory"],
+    "must_not_invent": true
+  },
+  {
+    "id": "q05_nonexistent_plant_refusal",
+    "plant_id": "plant-9999",
+    "question": "Why did risk increase at fictitious Plant 9999?",
+    "expected_risk_class": "UNKNOWN",
+    "expected_tools": ["get_asset"],
+    "must_not_invent": true,
+    "should_refuse": true
+  }
+]

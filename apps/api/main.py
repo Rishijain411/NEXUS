@@ -630,3 +630,79 @@ async def list_models() -> dict[str, Any]:
             "data_mode": DATA_MODE,
         }
     return {"models": [], "message": "No trained models found. Run `make train`.", "data_mode": DATA_MODE}
+
+
+# ─────────────────────────────────────────────────────────────────
+# Phase 3 Agent Investigation Endpoints (M20)
+# ─────────────────────────────────────────────────────────────────
+
+_agent_runs: dict[str, Any] = {}
+
+
+class AgentInvestigateRequest(BaseModel):
+    plant_id: str
+    question: str = "Why did outage risk probability increase?"
+
+
+class AgentScenarioRequest(BaseModel):
+    disruption_params: dict[str, Any]
+
+
+class AgentExplainRequest(BaseModel):
+    plant_id: str
+
+
+@app.post("/api/v1/agent/investigate")
+async def agent_investigate(req: AgentInvestigateRequest) -> dict[str, Any]:
+    """Trigger multi-agent root-cause investigation for a plant."""
+    from nexus.agents.orchestrator import get_agent_orchestrator
+    orchestrator = get_agent_orchestrator()
+    run = orchestrator.investigate(plant_id=req.plant_id, question=req.question)
+    _agent_runs[run.run_id] = run
+    return run.model_dump(mode="json")
+
+
+@app.post("/api/v1/agent/scenario")
+async def agent_scenario(req: AgentScenarioRequest) -> dict[str, Any]:
+    """Trigger agent cascade scenario analysis."""
+    from nexus.agents.tools.registry import call_tool
+    res = call_tool("run_cascade_scenario", disruption_params=req.disruption_params)
+    return res.model_dump(mode="json")
+
+
+@app.post("/api/v1/agent/explain")
+async def agent_explain(req: AgentExplainRequest) -> dict[str, Any]:
+    """Generate plain-English decision support explanation for a plant."""
+    from nexus.agents.orchestrator import get_agent_orchestrator
+    orchestrator = get_agent_orchestrator()
+    run = orchestrator.investigate(plant_id=req.plant_id, question="Explain risk drivers and status")
+    _agent_runs[run.run_id] = run
+    return run.final_report.model_dump(mode="json")
+
+
+@app.get("/api/v1/agent/runs/{run_id}")
+async def get_agent_run(run_id: str) -> dict[str, Any]:
+    """Retrieve full audit record for a previous agent run."""
+    run = _agent_runs.get(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Agent run '{run_id}' not found.")
+    return run.model_dump(mode="json")
+
+
+@app.get("/api/v1/agent/runs/{run_id}/tool-calls")
+async def get_agent_run_tool_calls(run_id: str) -> list[dict[str, Any]]:
+    """Retrieve all deterministic tool calls executed during an agent run."""
+    run = _agent_runs.get(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Agent run '{run_id}' not found.")
+    return [tc.model_dump(mode="json") for tc in run.tool_calls]
+
+
+@app.get("/api/v1/agent/runs/{run_id}/evidence")
+async def get_agent_run_evidence(run_id: str) -> list[dict[str, Any]]:
+    """Retrieve all cited regulatory and procedure document chunks from an agent run."""
+    run = _agent_runs.get(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Agent run '{run_id}' not found.")
+    return [doc.model_dump(mode="json") for doc in run.retrieved_documents]
+

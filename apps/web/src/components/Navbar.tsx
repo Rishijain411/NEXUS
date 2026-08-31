@@ -3,13 +3,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, ShieldAlert, Map, Database, Cpu, Share2, GitFork } from 'lucide-react';
+import { Activity, ShieldAlert, Map, Database, Cpu, Share2, GitFork, Sparkles } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
 
   const navItems = [
     { href: '/overview', label: 'Overview', icon: Activity },
+    { href: '/investigate', label: 'AI Investigation', icon: Sparkles },
     { href: '/infrastructure', label: 'Infrastructure Graph', icon: Share2 },
     { href: '/scenarios', label: 'Scenario Engine', icon: GitFork },
     { href: '/risk-map', label: 'Risk Map', icon: Map },
