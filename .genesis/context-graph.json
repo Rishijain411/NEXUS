@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0.0",
+  "description": "NEXUS system context graph — nodes represent system components, edges represent data/control flow. All layers are explicit.",
+  "layers": {
+    "1": "data-sources",
+    "2": "storage",
+    "3": "compute",
+    "4": "ai",
+    "5": "presentation"
+  },
+  "nodes": [
+    {
+      "id": "WeatherSource",
+      "layer": 1,
+      "label": "Weather Source",
+      "description": "Real-time and forecast weather data — rainfall (mm/hr), temperature (°C), wind (m/s, °). Sources: IMD, ERA5-Land, OpenMeteo. Cadence: hourly."
+    },
+    {
+      "id": "SatelliteSource",
+      "layer": 1,
+      "label": "Satellite Source",
+      "description": "Satellite-derived observations — flood extent, fire radiative power, land cover, cloud mask. Sources: ISRO Bhuvan, Sentinel-1 SAR, MODIS. Cadence: daily."
+    },
+    {
+      "id": "GovernmentSource",
+      "layer": 1,
+      "label": "Government Source",
+      "description": "CEA generation reports, NLDC grid data, COALJOCN coal receipts, state DISCOM advisories. Cadence: daily to weekly."
+    },
+    {
+      "id": "NewsSource",
+      "layer": 1,
+      "label": "News / Event Source",
+      "description": "Unstructured transport disruption events, strike notices, flood alerts from news feeds and government bulletins. Cadence: real-time feed."
+    },
+    {
+      "id": "TransportSource",
+      "layer": 1,
+      "label": "Transport Source",
+      "description": "Rail freight movement data, rake dispatch and receipt, road NH disruption reports. Sources: FOIS API, MoRTH. Cadence: daily."
+    },
+    {
+      "id": "PowerPlantSource",
+      "layer": 1,
+      "label": "Power Plant Source",
+      "description": "Per-plant generation telemetry — actual MW, norminal MW, availability factor, forced outage events. Source: POSOCO, CEA plant-wise reports. Cadence: daily."
+    },
+    {
+      "id": "BronzeLayer",
+      "layer": 2,
+      "label": "Bronze Layer (Raw)",
+      "description": "Immutable raw ingested data as received from sources. Stored as Parquet partitioned by source + ingestion_date. Schema is source-native."
+    },
+    {
+      "id": "SilverLayer",
+      "layer": 2,
+      "label": "Silver Layer (Cleaned)",
+      "description": "Validated, deduplicated, schema-normalized data. All timestamps converted to UTC; source_timezone preserved. Data quality flags attached per row."
+    },
+    {
+      "id": "GoldLayer",
+      "layer": 2,
+      "label": "Gold Layer (Enriched)",
+      "description": "Business-ready domain entities — spatially joined, unit-standardized, cross-source joined. Ready for feature engineering."
+    },
+    {
+      "id": "FeatureStore",
+      "layer": 2,
+      "label": "Feature Store",
+      "description": "Point-in-time correct feature snapshots keyed by (entity_id, as_of_timestamp). Backed by DuckDB for fast analytical queries in Phase 1."
+    },
+    {
+      "id": "PostgreSQL_PostGIS",
+      "layer": 2,
+      "label": "PostgreSQL + PostGIS",
+      "description": "Primary operational store — infrastructure asset registry (plants, substations, rail segments) with geospatial indexing. Source of truth for graph topology."
+    },
+    {
+      "id": "DuckDB",
+      "layer": 2,
+      "label": "DuckDB",
+      "description": "Analytical query engine for feature store and Gold layer. CPU-only, embedded, no server required — enables fast local development and CI."
+    },
+    {
+      "id": "DataPipeline",
+      "layer": 3,
+      "label": "Data Pipeline",
+      "description": "Orchestrated ingestion and transformation jobs — Bronze → Silver → Gold. Implemented as Python scripts with Prefect orchestration (Phase 2+). Phase 1: Makefile targets."
+    },
+    {
+      "id": "FeatureEngineering",
+      "layer": 3,
+      "label": "Feature Engineering",
+      "description": "PIT-correct feature extraction from GoldLayer + FeatureStore. All features computed as of a specified as_of timestamp. Leakage tests are mandatory."
+    },
+    {
+      "id": "MLTraining",
+      "layer": 3,
+      "label": "ML Training",
+      "description": "Time-based split training pipeline (XGBoost Phase 1, ensemble Phase 3+). All runs logged to MLflow with split dates, metrics, and feature importances."
+    },
+    {
+      "id": "MLInference",
+      "layer": 3,
+      "label": "ML Inference",
+      "description": "Loads champion model from MLflow Model Registry. Returns per-plant risk probability with prediction interval. Stateless, horizontally scalable."
+    },
+    {
+      "id": "ScenarioEngine",
+      "layer": 3,
+      "label": "Scenario Engine",
+      "description": "Runs counterfactual disruption scenarios through the infrastructure graph. Given a seed disruption, propagates effects deterministically through dependency edges."
+    },
+    {
+      "id": "OptimizationEngine",
+      "layer": 3,
+      "label": "Optimization Engine",
+      "description": "Formulates and solves intervention optimization problems. Objective: minimize expected disruption cost subject to resource and operational constraints."
+    },
+    {
+      "id": "ToolLayer",
+      "layer": 4,
+      "label": "Tool Layer",
+      "description": "Typed Python tools callable by the agent orchestrator — query_risk_score, get_cascade_graph, run_scenario, search_rag, get_infrastructure_asset. All tools return structured JSON with source metadata."
+    },
+    {
+      "id": "AgentOrchestrator",
+      "layer": 4,
+      "label": "Agent Orchestrator",
+      "description": "LLM-backed reasoning agent (LangGraph or custom) that decomposes user queries, calls tools, assembles evidence, and generates structured responses. Never generates claims without tool call results."
+    },
+    {
+      "id": "RAGIndex",
+      "layer": 4,
+      "label": "RAG Index",
+      "description": "Vector index of chunked government reports, operating procedures, historical incident databases. Each chunk stores: source, publication_date, content_hash, embedding."
+    },
+    {
+      "id": "EvidenceLayer",
+      "layer": 4,
+      "label": "Evidence Layer",
+      "description": "Assembles and validates evidence chains from RAGIndex + ToolLayer results. Every agent claim must trace to a chunk ID or tool call ID with timestamp."
+    },
+    {
+      "id": "FastAPIBackend",
+      "layer": 5,
+      "label": "FastAPI Backend",
+      "description": "REST API serving risk predictions, cascade graphs, scenario comparisons, and agent responses. All responses include data_mode (fixture|live) and as_of timestamp."
+    },
+    {
+      "id": "NextJSFrontend",
+      "layer": 5,
+      "label": "Next.js Frontend",
+      "description": "Risk dashboard — interactive map of India with plant risk markers, cascade visualization, scenario comparison table, intervention recommendation panel, evidence citations."
+    }
+  ],
+  "edges": [
+    { "from": "WeatherSource",      "to": "BronzeLayer",         "label": "raw ingest",              "notes": "Parquet write, immutable, source_timezone preserved" },
+    { "from": "SatelliteSource",    "to": "BronzeLayer",         "label": "raw ingest",              "notes": "GeoTIFF + metadata" },
+    { "from": "GovernmentSource",   "to": "BronzeLayer",         "label": "raw ingest",              "notes": "PDF/CSV/API, content_hash recorded" },
+    { "from": "NewsSource",         "to": "BronzeLayer",         "label": "raw ingest",              "notes": "Unstructured text, ingestion_timestamp recorded" },
+    { "from": "TransportSource",    "to": "BronzeLayer",         "label": "raw ingest",              "notes": "FOIS rail data, daily batch" },
+    { "from": "PowerPlantSource",   "to": "BronzeLayer",         "label": "raw ingest",              "notes": "CEA plant-wise daily" },
+    { "from": "BronzeLayer",        "to": "SilverLayer",         "label": "validate + normalize",    "notes": "Schema enforcement, UTC conversion, dedup" },
+    { "from": "SilverLayer",        "to": "GoldLayer",           "label": "enrich + join",           "notes": "Spatial join, cross-source enrichment" },
+    { "from": "GoldLayer",          "to": "FeatureStore",        "label": "PIT feature extraction",  "notes": "as_of timestamp gated — INV-001 enforced here" },
+    { "from": "FeatureStore",       "to": "MLTraining",          "label": "feature snapshots",       "notes": "Time-based split mandatory — INV-001" },
+    { "from": "MLTraining",         "to": "MLInference",         "label": "champion model artifact", "notes": "Via MLflow Model Registry" },
+    { "from": "MLInference",        "to": "FastAPIBackend",      "label": "risk predictions + CIs",  "notes": "Structured JSON with prediction intervals" },
+    { "from": "PostgreSQL_PostGIS", "to": "ToolLayer",           "label": "infrastructure graph queries", "notes": "Spatial and graph queries" },
+    { "from": "ToolLayer",          "to": "AgentOrchestrator",   "label": "tool results",            "notes": "Typed JSON — INV-002 enforced: no claim without tool result" },
+    { "from": "RAGIndex",           "to": "EvidenceLayer",       "label": "retrieved chunks",        "notes": "Each chunk: source + publication_date + content_hash" },
+    { "from": "EvidenceLayer",      "to": "AgentOrchestrator",   "label": "validated evidence chain","notes": "INV-002: every claim traces to chunk_id or tool_call_id" },
+    { "from": "AgentOrchestrator",  "to": "FastAPIBackend",      "label": "structured agent response","notes": "Includes evidence citations per claim" },
+    { "from": "FastAPIBackend",     "to": "NextJSFrontend",      "label": "REST API",                "notes": "data_mode field present in all responses — INV-003" }
+  ],
+  "invariants": [
+    {
+      "id": "INV-001",
+      "name": "No Temporal Leakage",
+      "statement": "No future observation may appear in any training feature. All feature extraction must be gated by an explicit as_of timestamp. Violation is a CI-blocking failure.",
+      "enforcement": "Leakage test in pytest — asserts no row in training DataFrame has observation_timestamp > split_date",
+      "layers_affected": ["FeatureStore", "MLTraining", "FeatureEngineering"]
+    },
+    {
+      "id": "INV-002",
+      "name": "Grounded Agent Claims",
+      "statement": "Every LLM claim must trace to a tool call result or a retrieved document chunk with source + timestamp. Unsupported claims must be refused, not hedged.",
+      "enforcement": "Evidence coverage metric logged per agent run. Hallucination test suite in pytest/tests/agent/.",
+      "layers_affected": ["AgentOrchestrator", "EvidenceLayer", "ToolLayer", "RAGIndex"]
+    },
+    {
+      "id": "INV-003",
+      "name": "Fixture Data Labeling",
+      "statement": "Synthetic or fixture data must never be labeled as real observations in any API response or dashboard display. All responses in fixture mode must include data_mode: 'fixture'.",
+      "enforcement": "API response schema validation test — asserts data_mode field present and correct. Frontend banner check.",
+      "layers_affected": ["FastAPIBackend", "NextJSFrontend", "DataPipeline"]
+    },
+    {
+      "id": "INV-004",
+      "name": "UTC Timestamps with Source Timezone",
+      "statement": "All timestamps are stored and processed in UTC internally. The original source timezone is preserved as a separate field (source_timezone). No timezone-naive timestamps in any schema.",
+      "enforcement": "Schema validation at SilverLayer ingestion — rejects rows with timezone-naive timestamps.",
+      "layers_affected": ["BronzeLayer", "SilverLayer", "GoldLayer", "FeatureStore", "PostgreSQL_PostGIS"]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+# ─────────────────────────────────────────
+# Python
+# ─────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.installed.cfg
+pip-selfcheck.json
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# ─────────────────────────────────────────
+# Type checking and linting caches
+# ─────────────────────────────────────────
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# ─────────────────────────────────────────
+# MLflow
+# ─────────────────────────────────────────
+mlruns/
+mlartifacts/
+
+# ─────────────────────────────────────────
+# Outputs (machine-generated)
+# ─────────────────────────────────────────
+outputs/
+# Keep the outputs directory structure but not the contents
+!outputs/.gitkeep
+
+# ─────────────────────────────────────────
+# Data (generated/downloaded — NOT fixtures)
+# ─────────────────────────────────────────
+data/bronze/
+data/silver/
+data/gold/
+data/features/
+# Fixtures are committed — they are the source of truth for demo mode
+!data/fixtures/
+
+# ─────────────────────────────────────────
+# Docker
+# ─────────────────────────────────────────
+.docker/
+
+# ─────────────────────────────────────────
+# IDE and OS
+# ─────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─────────────────────────────────────────
+# Next.js
+# ─────────────────────────────────────────
+apps/web/.next/
+apps/web/node_modules/
+apps/web/out/
+apps/web/.env.local
+apps/web/.env.development.local
+apps/web/.env.test.local
+apps/web/.env.production.local
+
+# ─────────────────────────────────────────
+# Secrets — NEVER commit these
+# ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+secrets/
+
+# ─────────────────────────────────────────
+# Jupyter (if used for exploration only)
+# ─────────────────────────────────────────
+.ipynb_checkpoints
+notebooks/*.ipynb
+# Allow notebooks directory structure
+!notebooks/.gitkeep
+
+# ─────────────────────────────────────────
+# Alembic
+# ─────────────────────────────────────────
+# Keep migrations committed — never gitignore them
+# alembic/versions/ — intentionally not ignored

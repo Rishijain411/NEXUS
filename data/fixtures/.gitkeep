@@ -1,0 +1,3 @@
+# This file exists to preserve the data/fixtures/ directory in git.
+# Fixture data files are added here and ARE committed — they are
+# the source of truth for demo mode and CI.

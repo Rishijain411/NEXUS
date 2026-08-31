@@ -1,0 +1,139 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────
+# NEXUS — Docker Compose
+# Phase 1: PostgreSQL+PostGIS, API, Frontend
+# Phase 2+: Uncomment Neo4j, add Kafka/Flink as needed
+#
+# Usage:
+#   docker compose up -d          # start all services
+#   docker compose down            # stop all services
+#   docker compose logs -f api     # tail API logs
+# ─────────────────────────────────────────────────────────────────
+
+services:
+
+  # ─────────────────────────────────────
+  # PostgreSQL 16 + PostGIS 3.4
+  # ─────────────────────────────────────
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: nexus_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexus}
+      POSTGRES_USER: ${POSTGRES_USER:-nexus_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/db/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexus_app} -d ${POSTGRES_DB:-nexus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────
+  # NEXUS FastAPI Backend
+  # ─────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: nexus_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nexus_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus}
+      DATA_MODE: ${DATA_MODE:-fixture}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-http://mlflow:5000}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./data/fixtures:/app/data/fixtures:ro
+      - ./outputs:/app/outputs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # ─────────────────────────────────────
+  # NEXUS Next.js Frontend
+  # ─────────────────────────────────────
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: nexus_web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+
+  # ─────────────────────────────────────
+  # MLflow Tracking Server
+  # ─────────────────────────────────────
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.13.0
+    container_name: nexus_mlflow
+    restart: unless-stopped
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri postgresql://${POSTGRES_USER:-nexus_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nexus}
+      --default-artifact-root /mlartifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_artifacts:/mlartifacts
+
+  # ─────────────────────────────────────
+  # Neo4j (Phase 2 — optional profile, ADR-005)
+  # Start with: docker compose --profile neo4j up -d
+  # ─────────────────────────────────────
+  neo4j:
+    image: neo4j:5.18-community
+    container_name: nexus_neo4j
+    restart: unless-stopped
+    profiles: ["neo4j"]
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-nexus_graph}
+      NEO4J_PLUGINS: '["apoc"]'
+    ports:
+      - "7474:7474"  # HTTP browser
+      - "7687:7687"  # Bolt
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u ${NEO4J_USER:-neo4j} -p ${NEO4J_PASSWORD:-nexus_graph} 'RETURN 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+volumes:
+  postgres_data:
+  mlflow_artifacts:
+  neo4j_data:
+
+networks:
+  default:
+    name: nexus_network
+
